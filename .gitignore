@@ -1,0 +1,27 @@
+.vscode
+.pycharm
+__pycache__
+.idea
+.ipynb_checkpoints
+models.config
+PlantVillage/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Node dependencies
+node_modules/
+
+# IDE and system files
+.vscode/
+.DS_Store
