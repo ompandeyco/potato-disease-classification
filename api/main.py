@@ -79,7 +79,7 @@ UNCERTAIN_MESSAGE_HI = "अनिश्चित परिणाम (Uncertain P
 def _model_has_rescaling(model: tf.keras.Model) -> bool:
     """Return True if the model already contains a Keras Rescaling layer."""
     for layer in model.layers:
-        if isinstance(layer, tf.keras.layers.Rescaling):
+        if layer.__class__.__name__ == "Rescaling":
             return True
         if hasattr(layer, "layers") and _model_has_rescaling(layer):
             return True
