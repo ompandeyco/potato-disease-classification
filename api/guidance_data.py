@@ -1,5 +1,5 @@
 """Loader for the static, verified bilingual agricultural guidance JSON dataset."""
-
+from typing import Optional
 import json
 import os
 
@@ -17,7 +17,7 @@ def _load_guidance_dataset() -> tuple[dict, dict]:
 DISCLAIMER_BY_LANG, GUIDANCE_BY_CLASS = _load_guidance_dataset()
 
 
-def get_guidance_for_class(predicted_class: str) -> dict | None:
+def get_guidance_for_class(predicted_class: str) -> Optional[dict]:
     """Return bilingual verified guidance (plus top-level 'en' fields for compatibility)."""
     entry = GUIDANCE_BY_CLASS.get(predicted_class)
     if entry is None:
