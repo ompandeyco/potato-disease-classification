@@ -332,7 +332,7 @@ export const ImageUpload = () => {
     setIsloading(true);
     sendFile();
     return () => URL.revokeObjectURL(objectUrl);
-  }, [selectedFile]);
+  }, [selectedFile, sendFile]);
 
   const onSelectFile = (files) => {
     if (!files || files.length === 0) {
