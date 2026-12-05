@@ -1,6 +1,6 @@
 tensorflow==2.5.0
 fastapi
-uvicorn
+uvicorn==0.17.6
 python-multipart
 pillow
 tensorflow-serving-api==2.5.0
