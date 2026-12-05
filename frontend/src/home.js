@@ -1,3 +1,4 @@
+import React, { useCallback, useEffect } from "react";
 import { useState, useEffect } from "react";
 import { makeStyles, withStyles } from "@material-ui/core/styles";
 import AppBar from "@material-ui/core/AppBar";
@@ -250,46 +251,45 @@ export const ImageUpload = () => {
     return (t.classes && t.classes[clsName]) || clsName;
   };
 
-  const sendFile = async () => {
-    if (selectedFile) {
-      let formData = new FormData();
-      formData.append("file", selectedFile);
-      try {
-        let res = await axios({
-          method: "post",
-          url: process.env.REACT_APP_API_URL,
-          data: formData,
-        });
-        if (res.status === 200) {
-          setData(res.data);
-          if (res.data && res.data.status === "valid") {
-            const thumbnail = await createThumbnailDataUrl(selectedFile);
-            const saved = saveAnalysisRecord({
-              predictedClass: res.data.class,
-              confidence: res.data.confidence,
-              thumbnail,
-              guidance: res.data.guidance || null,
-            });
-            setHistory(saved.items);
-            if (!saved.ok) {
-              setStorageWarningKey("storageLimitWarning");
-            } else {
-              setStorageWarningKey("");
-            }
+  const sendFile = useCallback(async () => {
+  if (selectedFile) {
+    let formData = new FormData();
+    formData.append("file", selectedFile);
+
+    try {
+      let res = await axios({
+        method: "post",
+        url: process.env.REACT_APP_API_URL,
+        data: formData,
+      });
+
+      if (res.status === 200) {
+        setData(res.data);
+
+        if (res.data && res.data.status === "valid") {
+          const thumbnail = await createThumbnailDataUrl(selectedFile);
+
+          const saved = saveAnalysisRecord({
+            predictedClass: res.data.class,
+            confidence: res.data.confidence,
+            thumbnail,
+            guidance: res.data.guidance || null,
+          });
+
+          setHistory(saved.items);
+
+          if (!saved.ok) {
+            setStorageWarningKey("storageLimitWarning");
+          } else {
+            setStorageWarningKey("");
           }
         }
-      } catch (err) {
-        setData({
-          status: "invalid",
-          class: "Unable to Identify",
-          confidence: 0,
-          message: t.invalidImageMessage,
-        });
-      } finally {
-        setIsloading(false);
       }
+    } catch (error) {
+      console.error(error);
     }
-  };
+  }
+}, [selectedFile]);
 
   const clearData = () => {
     setData(null);
@@ -324,15 +324,17 @@ export const ImageUpload = () => {
   };
 
   useEffect(() => {
-    if (!selectedFile) {
-      return;
-    }
-    const objectUrl = URL.createObjectURL(selectedFile);
-    setPreview(objectUrl);
-    setIsloading(true);
-    sendFile();
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [selectedFile, sendFile]);
+  if (!selectedFile) {
+    return;
+  }
+
+  const objectUrl = URL.createObjectURL(selectedFile);
+  setPreview(objectUrl);
+  setIsloading(true);
+  sendFile();
+
+  return () => URL.revokeObjectURL(objectUrl);
+}, [selectedFile, sendFile]);
 
   const onSelectFile = (files) => {
     if (!files || files.length === 0) {
